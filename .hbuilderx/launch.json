@@ -2,22 +2,15 @@
     "version" : "1.0",
     "configurations" : [
         {
+            "iOSProjectStandardBaseHistory" : {
+                "current" : "Pandora_simulator_debug_5.34.app"
+            },
             "playground" : "standard",
             "type" : "uni-app:app-ios_simulator"
         },
         {
-            "customPlaygroundType" : "local",
-            "playground" : "custom",
-            "type" : "uni-app:app-android"
-        },
-        {
-            "bundleId" : "com.zyys.zy",
-            "certificateFile" : "/Users/jiangshuai/Desktop/coding/zyys/zyys/doc/ios/证书.p12",
-            "certificateProfileFile" : "/Users/jiangshuai/Desktop/coding/zyys/zyys/doc/ios/zy.mobileprovision",
-            "customPlaygroundType" : "device",
             "playground" : "standard",
-            "runSignStatus" : 0,
-            "type" : "uni-app:app-ios"
+            "type" : "uni-app:app-android"
         }
     ]
 }

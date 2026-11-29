@@ -443,11 +443,11 @@ const resolve = (dir: string) => join(__dirname, dir);
 
 export default {
 	content: [
-		resolve("./**/*.{uvue,vue}"),
-		"./.cool/**/*.{uvue,vue}",
-		"!**/node_modules/**",
-		"!**/dist/**"
-	],
+        resolve("./pages/**/*.{uvue,vue}"),
+        resolve("./uni_modules/**/*.{uvue,vue}"),
+        resolve("./.cool/**/*.{uvue,vue}")
+    ],
+
 	darkMode: "class",
 	theme: {
 		extend: {

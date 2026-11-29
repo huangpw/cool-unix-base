@@ -1,0 +1,305 @@
+<template>
+	<cl-page :back-top="false">
+		<view class="home">
+			<view class="hero">
+				<view class="eyebrow"
+					><cl-icon name="home-line" color="#0f766e" :size="18"></cl-icon
+					><text class="eyebrow-text">COOL UI · 基础体验</text></view
+				>
+				<text class="hero-title">{{ greeting }}</text>
+				<text class="hero-description">从几个小功能开始，试试属于你的应用。</text>
+			</view>
+
+			<view class="card">
+				<view class="section-heading"
+					><text class="section-number">01</text
+					><text class="section-title">认识一下</text></view
+				>
+				<text class="description">设置一个昵称，下次打开也能记住你。</text>
+				<view class="field"
+					><cl-input
+						v-model="nickname"
+						placeholder="输入你的昵称"
+						:maxlength="20"
+						clearable
+						prefix-icon="user-3-line"
+					></cl-input
+				></view>
+				<cl-button
+					type="primary"
+					size="large"
+					:pt="{ className: 'w-full' }"
+					icon="check-line"
+					@tap="saveNickname"
+					>保存昵称</cl-button
+				>
+				<text class="hint">仅保存在当前设备，最多 20 个字。</text>
+			</view>
+
+			<view class="card">
+				<view class="section-heading"
+					><text class="section-number">02</text
+					><text class="section-title">轻松计数</text></view
+				>
+				<view class="counter-row">
+					<view
+						><text class="counter-value">{{ count }}</text
+						><text class="description">当前计数 · 0 至 99</text></view
+					>
+					<cl-input-number
+						v-model="count"
+						:min="0"
+						:max="99"
+						:inputable="true"
+					></cl-input-number>
+				</view>
+				<view class="button-row"
+					><cl-button type="light" @tap="home.resetCount">归零</cl-button
+					><cl-button type="primary" :disabled="count >= 99" @tap="home.addFive"
+						>加 5</cl-button
+					></view
+				>
+			</view>
+
+			<view class="card">
+				<view class="section-heading"
+					><text class="section-number">03</text
+					><text class="section-title">调整状态</text></view
+				>
+				<view class="setting-row"
+					><view class="setting-copy"
+						><text class="setting-title">启用进度调节</text
+						><text class="description">{{
+							enabled ? "拖动滑块，实时查看变化" : "打开开关后即可调整"
+						}}</text></view
+					><cl-switch v-model="enabled"></cl-switch
+				></view>
+				<view class="progress-heading"
+					><text class="description">当前进度</text
+					><text class="progress-value">{{ progress }}%</text></view
+				>
+				<cl-slider
+					v-model="progress"
+					:min="0"
+					:max="100"
+					:step="5"
+					:disabled="!enabled"
+				></cl-slider>
+				<view class="progress-bar"
+					><cl-progress
+						:value="progress"
+						:show-text="false"
+						:stroke-width="6"
+					></cl-progress
+				></view>
+			</view>
+
+			<view class="card">
+				<view class="section-heading"
+					><text class="section-number">04</text
+					><text class="section-title">操作与反馈</text></view
+				>
+				<text class="description">体验消息提示和需要确认的操作。</text>
+				<view class="feedback-buttons"
+					><cl-button type="primary" icon="message-3-line" @tap="showMessage"
+						>显示提示</cl-button
+					><cl-button type="light" icon="restart-line" @tap="confirmReset"
+						>重置体验</cl-button
+					></view
+				>
+			</view>
+			<text class="footer">小小的开始，也可以很顺手。</text>
+		</view>
+	</cl-page>
+</template>
+
+<script setup lang="ts">
+import { onMounted } from "vue";
+// #ifndef APP
+import { storeToRefs } from "pinia";
+// #endif
+import { useUi } from "@/uni_modules/cool-ui";
+import { useHomeStore } from "@/stores/home";
+
+const ui = useUi();
+const home = useHomeStore();
+// #ifndef APP
+const { nickname, count, enabled, progress, greeting } = storeToRefs(home);
+// #endif
+// #ifdef APP
+const { nickname, count, enabled, progress, greeting } = home;
+// #endif
+
+onMounted(() => {
+	try {
+		home.loadNickname();
+	} catch (error) {
+		ui.showToast({ message: "昵称读取失败，请重新保存", type: "warn" });
+	}
+});
+
+function saveNickname() {
+	try {
+		if (!home.saveNickname()) {
+			ui.showToast({ message: "请先输入昵称", type: "warn" });
+			return;
+		}
+		ui.showToast({ message: "昵称已保存", type: "success" });
+	} catch (error) {
+		ui.showToast({ message: "保存失败，请稍后重试", type: "error" });
+	}
+}
+
+function showMessage() {
+	ui.showToast({ message: "操作成功，继续探索吧", type: "success" });
+}
+
+function confirmReset() {
+	ui.showConfirm({
+		title: "重置体验？",
+		message: "将清除本机保存的昵称，并恢复计数和进度的初始值。",
+		confirmText: "确认重置",
+		cancelText: "保留",
+		callback: (action) => {
+			if (action == "confirm") {
+				try {
+					home.reset();
+					ui.showToast({ message: "已恢复初始状态", type: "success" });
+				} catch (error) {
+					ui.showToast({ message: "重置失败，请稍后重试", type: "error" });
+				}
+			}
+		}
+	});
+}
+</script>
+
+<style>
+.home {
+	padding: 24px 20px 32px;
+	background-color: #f6f8fa;
+}
+.hero {
+	padding: 12px 2px 26px;
+}
+.eyebrow {
+	flex-direction: row;
+	align-items: center;
+	margin-bottom: 14px;
+}
+.eyebrow-text {
+	color: #0f766e;
+	font-size: 11px;
+	font-weight: 600;
+	margin-left: 7px;
+	letter-spacing: 1px;
+}
+.hero-title {
+	font-size: 28px;
+	font-weight: 700;
+	color: #172b30;
+	margin-bottom: 10px;
+}
+.hero-description {
+	font-size: 14px;
+	color: #64777b;
+	line-height: 22px;
+}
+.card {
+	padding: 20px;
+	margin-bottom: 16px;
+	background-color: #ffffff;
+	border-radius: 18px;
+	border: 1px solid #e8eeee;
+}
+.section-heading {
+	flex-direction: row;
+	align-items: center;
+	margin-bottom: 12px;
+}
+.section-number {
+	color: #0d9488;
+	background-color: #ecfdf5;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 5px 7px;
+	border-radius: 6px;
+	margin-right: 10px;
+}
+.section-title {
+	font-size: 17px;
+	font-weight: 600;
+	color: #172b30;
+}
+.description {
+	font-size: 12px;
+	line-height: 20px;
+	color: #718388;
+}
+.field {
+	margin-top: 16px;
+	margin-bottom: 12px;
+}
+.hint {
+	margin-top: 12px;
+	font-size: 11px;
+	color: #94a3a8;
+}
+.counter-row {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	padding: 4px 0 20px;
+}
+.counter-value {
+	font-size: 38px;
+	font-weight: 700;
+	color: #0f766e;
+	margin-bottom: 2px;
+}
+.button-row {
+	flex-direction: row;
+	align-items: center;
+}
+.setting-row {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	padding-top: 4px;
+	padding-bottom: 20px;
+}
+.setting-copy {
+	flex: 1;
+	margin-right: 12px;
+}
+.setting-title {
+	font-size: 14px;
+	color: #334e55;
+	margin-bottom: 4px;
+}
+.progress-heading {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 10px;
+}
+.progress-value {
+	font-size: 15px;
+	font-weight: 600;
+	color: #0f766e;
+}
+.progress-bar {
+	margin-top: 18px;
+}
+.feedback-buttons {
+	flex-direction: row;
+	flex-wrap: wrap;
+	margin-top: 16px;
+}
+.footer {
+	text-align: center;
+	margin-top: 6px;
+	font-size: 11px;
+	color: #94a3a8;
+}
+</style>
